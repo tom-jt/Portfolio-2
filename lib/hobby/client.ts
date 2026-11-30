@@ -9,8 +9,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   DEFAULT_DIR,
+  DIFFICULTY,
   PROGRESS,
   SORTS,
+  type Difficulty,
   type Progress,
   type Query,
   type SortKey,
@@ -64,6 +66,10 @@ export function parseSearch(search: string): View {
     .split(",")
     .map((s) => PROGRESS.find((x) => x.toLowerCase() === s))
     .filter((x): x is Progress => !!x);
+  const difficulty = (p.get("diff") ?? "")
+    .split(",")
+    .map((s) => DIFFICULTY.find((x) => x.toLowerCase() === s))
+    .filter((x): x is Difficulty => !!x);
   return {
     tag: p.get("tag"),
     q: p.get("q") ?? "",
@@ -71,6 +77,7 @@ export function parseSearch(search: string): View {
     sort: sortKey,
     dir: dir === "asc" || dir === "desc" ? dir : DEFAULT_DIR[sortKey],
     progress,
+    difficulty,
     field: p.get("field") ?? "",
     contains: p.get("has") ?? "",
     card: p.get("card"),

@@ -23,6 +23,7 @@ import {
   LIMITS,
   MAX_FIELDS,
   MAX_TAGS,
+  isDifficulty,
   PROGRESS,
   newId,
   nextTagColour,
@@ -30,6 +31,7 @@ import {
   youTube,
   type Card,
   type HobbyDoc,
+  type Difficulty,
   type Progress,
   type Show,
 } from "@/lib/hobby/model";
@@ -206,6 +208,8 @@ export interface CardDraft {
   title: string;
   url: string;
   progress: Progress;
+  /** null leaves it blank. */
+  difficulty: Difficulty | null;
   /** Existing tags by id, new ones by name alone. */
   tags: { id?: string; name: string }[];
   /** Values keyed by FieldDraft.key. */
@@ -256,6 +260,7 @@ export async function saveCard(input: SaveInput): Promise<ActionResult> {
       title: !!input.show.title,
       tags: !!input.show.tags,
       progress: !!input.show.progress,
+      difficulty: !!input.show.difficulty,
       fields: Object.fromEntries(
         [...keyToId].map(([key, id]) => [id, !!input.show.fields[key]]),
       ),
@@ -284,6 +289,7 @@ export async function saveCard(input: SaveInput): Promise<ActionResult> {
     const url = clean(input.card.url, LIMITS.url);
     if (url && !/^https?:\/\//i.test(url)) throw new Invalid("The link needs to start with http:// or https://.");
     const progress = PROGRESS.includes(input.card.progress) ? input.card.progress : "Todo";
+    const difficulty = isDifficulty(input.card.difficulty) ? input.card.difficulty : undefined;
     const values: Record<string, string> = {};
     for (const [key, v] of Object.entries(input.card.values)) {
       const id = keyToId.get(key);
@@ -300,18 +306,20 @@ export async function saveCard(input: SaveInput): Promise<ActionResult> {
     // True when only tab-wide settings changed, not the card itself.
     const unchanged = existing &&
       existing.title === title && existing.url === url && existing.progress === progress &&
+      existing.difficulty === difficulty &&
       JSON.stringify(existing.tagIds) === JSON.stringify(tagIds) &&
       JSON.stringify(existing.values) === JSON.stringify(values);
 
     let card: Card;
     if (existing) {
       card = existing;
-      if (!unchanged) Object.assign(card, { title, url, image, tagIds, progress, values, updatedAt: now });
+      if (!unchanged) Object.assign(card, { title, url, image, tagIds, progress, difficulty, values, updatedAt: now });
     } else {
-      card = { id: newId("c"), title, url, image, tagIds, progress, values, createdAt: now, updatedAt: now };
+      card = { id: newId("c"), title, url, image, tagIds, progress, difficulty, values, createdAt: now, updatedAt: now };
       doc.cards.push(card);
     }
     if (!card.image) delete card.image;
+    if (!card.difficulty) delete card.difficulty;
 
     if (unchanged && !details.length) throw new Invalid("Nothing changed.");
     const summary = !existing

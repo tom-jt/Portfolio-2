@@ -22,6 +22,7 @@ export function draftFrom(doc: HobbyDoc, card: Card | null): Draft {
       title: card?.title ?? "",
       url: card?.url ?? "",
       progress: card?.progress ?? "Todo",
+      difficulty: card?.difficulty ?? null,
       tags: (card?.tagIds ?? [])
         .map((id) => doc.tags.find((t) => t.id === id))
         .filter((t) => t !== undefined)

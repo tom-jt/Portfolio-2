@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { cardImage, type Card, type HobbyDoc, type Show, type Tag } from "@/lib/hobby/model";
 import { cn } from "@/lib/utils";
-import { hashOf, Stamp, TagNote, Thumb, tiltOf } from "./bits";
+import { DifficultyMark, hashOf, Stamp, TagNote, Thumb, tiltOf } from "./bits";
 
 /** One card in the grid, as a polaroid: the picture, a handwritten caption,
  *  its tags, a progress stamp, and any extra fields the tab's eyes show. */
@@ -73,7 +73,10 @@ const CardTile = ({
             {card.title}
           </span>
         )}
-        {((show.tags && tags.length > 0) || show.progress || info.length > 0) && (
+        {((show.tags && tags.length > 0) ||
+          show.progress ||
+          (show.difficulty && card.difficulty) ||
+          info.length > 0) && (
           <span className="flex items-end justify-between gap-2">
             <span className="flex min-w-0 flex-col gap-1">
               {show.tags && tags.length > 0 && (
@@ -83,6 +86,7 @@ const CardTile = ({
                   ))}
                 </span>
               )}
+              {show.difficulty && card.difficulty && <DifficultyMark difficulty={card.difficulty} size={0.9} />}
               {info.length > 0 && (
                 <span className="font-hand text-muted-foreground text-[19px] leading-tight">
                   {info.map((f) => card.values[f.id]).join(" | ")}

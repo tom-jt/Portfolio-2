@@ -29,7 +29,7 @@ export const HOBBIES: Hobby[] = [
     blurb: "Learnèd master at 52-card pickup.",
     quip: "pick a card!",
     mark: "M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8z",
-    startingFields: ["Difficulty", "Source", "Notes"],
+    startingFields: ["Source", "Notes"],
   },
   {
     id: "ice",
@@ -45,7 +45,7 @@ export const HOBBIES: Hobby[] = [
     blurb: "Openings, rollovers, and aerials that land on the floor.",
     quip: "even blunt ones hurt",
     mark: "M12 6v13M12 9C9.5 4.5 4 4.2 4 8.2c0 3.6 4.2 4.6 8 2.6M12 9c2.5-4.5 8-4.8 8-.8 0 3.6-4.2 4.6-8 2.6M12 13c-3-.4-6.6 1.6-5.6 4.6.8 2.2 4.2.6 5.6-2M12 13c3-.4 6.6 1.6 5.6 4.6-.8 2.2-4.2.6-5.6-2",
-    startingFields: ["Difficulty", "Trainer", "Notes"],
+    startingFields: ["Trainer", "Notes"],
   },
   {
     id: "piano",

@@ -313,6 +313,7 @@ const HobbyApp = ({
     view.tag ||
     view.q.trim() ||
     view.progress.length ||
+    view.difficulty.length ||
     view.contains.trim()
   );
 
@@ -430,6 +431,7 @@ const HobbyApp = ({
                         tag: null,
                         q: null,
                         progress: null,
+                        diff: null,
                         field: null,
                         has: null,
                       })

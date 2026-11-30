@@ -8,6 +8,11 @@ import { hobbyById, type HobbyId } from "@/data/hobby/hobbies";
 export const PROGRESS = ["Todo", "Progressing", "Done"] as const;
 export type Progress = (typeof PROGRESS)[number];
 
+export const DIFFICULTY = ["Easy", "Medium", "Hard"] as const;
+export type Difficulty = (typeof DIFFICULTY)[number];
+export const isDifficulty = (v: unknown): v is Difficulty =>
+  DIFFICULTY.includes(v as Difficulty);
+
 /** How many tag colours there are; see .hb-tag-* in globals.css. */
 export const TAG_COLOURS = 7;
 export const MAX_FIELDS = 5;
@@ -41,6 +46,8 @@ export interface Card {
   image?: string;
   tagIds: string[];
   progress: Progress;
+  /** Unset on cards saved before difficulty existed, or left blank. */
+  difficulty?: Difficulty;
   /** Values of the tab's extra fields, keyed by field id. */
   values: Record<string, string>;
   createdAt: string;
@@ -55,6 +62,7 @@ export interface Show {
   title: boolean;
   tags: boolean;
   progress: boolean;
+  difficulty: boolean;
   /** Extra fields, by field id. */
   fields: Record<string, boolean>;
 }
@@ -88,6 +96,7 @@ export function emptyDoc(hobby: HobbyId): HobbyDoc {
       title: true,
       tags: true,
       progress: true,
+      difficulty: true,
       // Only the first field fits on a card without crowding it.
       fields: Object.fromEntries(fields.map((f, i) => [f.id, i === 0])),
     },
@@ -174,6 +183,7 @@ export const SORTS = {
   title: "Title",
   tags: "Tags",
   progress: "Progress",
+  difficulty: "Difficulty",
 } as const;
 export type SortKey = keyof typeof SORTS;
 
@@ -184,6 +194,7 @@ export const DEFAULT_DIR: Record<SortKey, "asc" | "desc"> = {
   title: "asc",
   tags: "asc",
   progress: "asc",
+  difficulty: "asc",
 };
 
 export interface Query {
@@ -193,11 +204,13 @@ export interface Query {
   sort: SortKey;
   dir: "asc" | "desc";
   progress: Progress[];
+  difficulty: Difficulty[];
   field: string;
   contains: string;
 }
 
 const RANK: Record<Progress, number> = { Todo: 0, Progressing: 1, Done: 2 };
+const LEVEL: Record<Difficulty, number> = { Easy: 0, Medium: 1, Hard: 2 };
 
 export const tagNames = (doc: HobbyDoc, card: Card) =>
   card.tagIds
@@ -213,6 +226,10 @@ export function runQuery(doc: HobbyDoc, query: Query): Card[] {
   if (tag) list = list.filter((c) => c.tagIds.includes(tag.id));
   if (query.progress.length)
     list = list.filter((c) => query.progress.includes(c.progress));
+  if (query.difficulty.length)
+    list = list.filter(
+      (c) => !!c.difficulty && query.difficulty.includes(c.difficulty),
+    );
   const contains = norm(query.contains.trim());
   if (contains) {
     list = list.filter((c) =>
@@ -226,7 +243,13 @@ export function runQuery(doc: HobbyDoc, query: Query): Card[] {
       fuzzy(
         query.mode === "title"
           ? c.title
-          : [c.title, tagNames(doc, c).join(" "), c.progress, ...Object.values(c.values)].join(" "),
+          : [
+              c.title,
+              tagNames(doc, c).join(" "),
+              c.progress,
+              c.difficulty ?? "",
+              ...Object.values(c.values),
+            ].join(" "),
         query.q,
       ),
     );
@@ -239,6 +262,8 @@ export function runQuery(doc: HobbyDoc, query: Query): Card[] {
         return tagNames(doc, c).join(",").toLowerCase();
       case "progress":
         return RANK[c.progress];
+      case "difficulty":
+        return c.difficulty ? LEVEL[c.difficulty] : -1;
       case "added":
         return c.createdAt;
       default:
@@ -246,6 +271,9 @@ export function runQuery(doc: HobbyDoc, query: Query): Card[] {
     }
   };
   return [...list].sort((a, b) => {
+    // Cards with no difficulty go last, whichever way the sort runs.
+    if (query.sort === "difficulty" && !a.difficulty !== !b.difficulty)
+      return a.difficulty ? -1 : 1;
     const x = key(a);
     const y = key(b);
     const r = x < y ? -1 : x > y ? 1 : norm(a.title).localeCompare(norm(b.title));

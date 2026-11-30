@@ -17,7 +17,7 @@ import { createHash } from "node:crypto";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { HobbyId } from "@/data/hobby/hobbies";
-import { emptyDoc, type HobbyDoc } from "./model";
+import { emptyDoc, isDifficulty, type Difficulty, type HobbyDoc } from "./model";
 
 export interface Stored {
   doc: HobbyDoc;
@@ -50,21 +50,76 @@ export const storageMode = mode;
 
 const LOCAL_DIR = path.join(process.cwd(), ".hobby-data");
 
+const LEVEL_WORDS: [Difficulty, RegExp][] = [
+  ["Easy", /\b(easy|beginner|basic|simple|novice|entry|low)\b/i],
+  ["Medium", /\b(medium|intermediate|moderate|mid|average|normal)\b/i],
+  ["Hard", /\b(hard|advanced|expert|difficult|tough|high)\b/i],
+];
+
+/** An old free-text difficulty ("Beginner", "intermediate") as one of the three, or null when unclear. */
+function readDifficulty(text: string): Difficulty | null {
+  const hits = LEVEL_WORDS.filter(([, re]) => re.test(text));
+  return hits.length === 1 ? hits[0][0] : null;
+}
+
+/**
+ * Some tabs began with a free-text "Difficulty" field, from before difficulty
+ * was built in. Each card's value moves into the built-in one, never over a
+ * difficulty already set, and leaves the field. The field itself goes once it
+ * is empty; a value that doesn't read as easy, medium, or hard stays put, so
+ * nothing is lost. The next save writes the result back.
+ */
+function migrateDifficulty(doc: HobbyDoc): HobbyDoc {
+  const field = doc.fields.find((f) => f.name.trim().toLowerCase() === "difficulty");
+  if (!field) return doc;
+  let left = false;
+  const cards = doc.cards.map((c) => {
+    const text = c.values[field.id]?.trim();
+    if (!text) return c;
+    const read = readDifficulty(text);
+    if (!read) {
+      left = true;
+      return c;
+    }
+    const values = { ...c.values };
+    delete values[field.id];
+    return { ...c, difficulty: c.difficulty ?? read, values };
+  });
+  if (left) return { ...doc, cards };
+  const shown = { ...doc.show.fields };
+  delete shown[field.id];
+  return {
+    ...doc,
+    fields: doc.fields.filter((f) => f.id !== field.id),
+    show: { ...doc.show, fields: shown },
+    cards: cards.map((c) => {
+      if (!(field.id in c.values)) return c;
+      const values = { ...c.values };
+      delete values[field.id];
+      return { ...c, values };
+    }),
+  };
+}
+
 /** Fill in anything an older file lacks, so a schema addition never breaks a read. */
 function normalise(hobby: HobbyId, raw: unknown): HobbyDoc {
   const base = emptyDoc(hobby);
   if (!raw || typeof raw !== "object") return base;
   const d = raw as Partial<HobbyDoc>;
-  return {
+  return migrateDifficulty({
     version: 1,
     hobby,
     fields: Array.isArray(d.fields) ? d.fields : base.fields,
     tags: Array.isArray(d.tags) ? d.tags : [],
     show: d.show ? { ...base.show, ...d.show, fields: { ...d.show.fields } } : base.show,
     cards: Array.isArray(d.cards)
-      ? d.cards.map((c) => ({ ...c, values: c.values ?? {}, tagIds: c.tagIds ?? [] }))
+      ? d.cards.map((c) => {
+          const card = { ...c, values: c.values ?? {}, tagIds: c.tagIds ?? [] };
+          if (!isDifficulty(card.difficulty)) delete card.difficulty;
+          return card;
+        })
       : [],
-  };
+  });
 }
 
 // ---------------------------------------------------------------------------

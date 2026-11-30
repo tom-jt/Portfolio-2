@@ -3,7 +3,7 @@
    can't cover them. */
 
 import { cn } from "@/lib/utils";
-import type { Progress, Tag } from "@/lib/hobby/model";
+import type { Difficulty, Progress, Tag } from "@/lib/hobby/model";
 
 const PROGRESS_CLASS: Record<Progress, string> = {
   Todo: "hb-p-todo",
@@ -339,5 +339,46 @@ export const TagNote = ({
     )}
   >
     #{tag.name.toLowerCase()}
+  </span>
+);
+
+const LEVELS: Record<Difficulty, number> = { Easy: 1, Medium: 2, Hard: 3 };
+
+/**
+ * Difficulty as one, two, or three inked dots and the word, in the hobby's
+ * ink. `decorative` hides it from screen readers where a label beside it
+ * already says the same.
+ */
+export const DifficultyMark = ({
+  difficulty,
+  size = 1,
+  word = true,
+  decorative = false,
+  className,
+}: {
+  difficulty: Difficulty;
+  size?: number;
+  word?: boolean;
+  decorative?: boolean;
+  className?: string;
+}) => (
+  <span
+    {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": `Difficulty: ${difficulty}` })}
+    className={cn("text-hb-ink inline-flex items-center gap-1.5", className)}
+  >
+    <span aria-hidden="true" className="flex gap-[3px]">
+      {[1, 2, 3].map((n) => (
+        <span
+          key={n}
+          className={cn("rounded-full border-[1.5px] border-current", n <= LEVELS[difficulty] && "bg-current")}
+          style={{ width: 8 * size, height: 8 * size }}
+        />
+      ))}
+    </span>
+    {word && (
+      <span aria-hidden="true" className="font-hand leading-none" style={{ fontSize: 20 * size }}>
+        {difficulty.toLowerCase()}
+      </span>
+    )}
   </span>
 );

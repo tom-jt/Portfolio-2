@@ -19,6 +19,7 @@ import {
   cardImage,
   LIMITS,
   MAX_FIELDS,
+  DIFFICULTY,
   PROGRESS,
   shortUrl,
   youTube,
@@ -27,7 +28,7 @@ import {
   type HobbyDoc,
 } from "@/lib/hobby/model";
 import { cn } from "@/lib/utils";
-import { Stamp, TagChip, TagNote, Thumb } from "./bits";
+import { DifficultyMark, Stamp, TagChip, TagNote, Thumb } from "./bits";
 
 const isNotes = (name: string) => name.trim().toLowerCase() === "notes";
 
@@ -171,7 +172,7 @@ const Editor = ({
   const [tagInput, setTagInput] = useState("");
   const d = draft;
   const card = (patch: Partial<Draft["card"]>) => setDraft((x) => ({ ...x, card: { ...x.card, ...patch } }));
-  const eye = (k: "thumb" | "title" | "tags" | "progress") => () =>
+  const eye = (k: "thumb" | "title" | "tags" | "progress" | "difficulty") => () =>
     setDraft((x) => ({ ...x, show: { ...x.show, [k]: !x.show[k] } }));
 
   const typed = tagInput.trim();
@@ -314,6 +315,36 @@ const Editor = ({
         <EyeButton on={d.show.progress} what="progress" onClick={eye("progress")} />
         <Preset />
       </div>
+      <div className={cn(row, "min-h-[54px]")}>
+        <span className="text-faint text-[13px]">Difficulty</span>
+        <div
+          role="radiogroup"
+          aria-label="Difficulty"
+          className="bg-field border-border ml-1 flex gap-0.5 justify-self-start rounded-[13px] border p-[3px]"
+        >
+          {DIFFICULTY.map((v) => {
+            const on = d.card.difficulty === v;
+            return (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                title={on ? "Click again to leave it blank" : undefined}
+                onClick={() => card({ difficulty: on ? null : v })}
+                className={cn(
+                  "flex h-[34px] cursor-pointer items-center rounded-[10px] px-2.5 text-[13px] transition",
+                  on ? "bg-hb/15 text-hb-ink font-medium" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {v}
+              </button>
+            );
+          })}
+        </div>
+        <EyeButton on={d.show.difficulty} what="difficulty" onClick={eye("difficulty")} />
+        <Preset />
+      </div>
 
       <div className="flex items-center gap-2.5 px-1.5 pt-3.5 pb-1.5">
         <span className="text-faint text-xs">Fields for every {hobby.name} card</span>
@@ -427,6 +458,7 @@ const View = ({ doc, card }: { doc: HobbyDoc; card: Card }) => {
           ))}
         </div>
       )}
+      {card.difficulty && <DifficultyMark difficulty={card.difficulty} size={1.15} />}
       {/* Fields and notes, written on the card's ruled lines. */}
       {rest.length > 0 && (
         <dl className="hb-ruled font-hand mt-1 text-[22px]">

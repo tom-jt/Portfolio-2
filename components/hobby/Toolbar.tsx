@@ -12,13 +12,14 @@ import {
 import { setSearch, type View } from "@/lib/hobby/client";
 import {
   DEFAULT_DIR,
+  DIFFICULTY,
   PROGRESS,
   SORTS,
   type Field,
   type SortKey,
 } from "@/lib/hobby/model";
 import { cn } from "@/lib/utils";
-import { ProgressMark } from "./bits";
+import { DifficultyMark, ProgressMark } from "./bits";
 import Select from "./Select";
 
 /** Search, filters, and sort, kept quiet: a search line on the page, and
@@ -38,7 +39,10 @@ const Toolbar = ({
 }) => {
   const [filterOpen, setFilterOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
-  const filterCount = view.progress.length + (view.contains.trim() ? 1 : 0);
+  const filterCount =
+    view.progress.length +
+    view.difficulty.length +
+    (view.contains.trim() ? 1 : 0);
 
   useEffect(() => {
     if (!filterOpen) return;
@@ -64,6 +68,15 @@ const Toolbar = ({
       ? lower.filter((x) => x !== key)
       : [...lower, key];
     setSearch({ progress: next.join(",") || null });
+  };
+
+  const toggleDifficulty = (d: string) => {
+    const lower = view.difficulty.map((x) => x.toLowerCase());
+    const key = d.toLowerCase();
+    const next = lower.includes(key)
+      ? lower.filter((x) => x !== key)
+      : [...lower, key];
+    setSearch({ diff: next.join(",") || null });
   };
 
   const seg = (on: boolean) =>
@@ -133,7 +146,9 @@ const Toolbar = ({
       </div>
 
       <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <div ref={filterRef} className="relative">
+        {/* On phones the popover hangs from the whole toolbar, full width,
+            not from the Filter button, which sits too far left for it. */}
+        <div ref={filterRef} className="relative max-sm:static">
           <button
             type="button"
             aria-expanded={filterOpen}
@@ -154,7 +169,7 @@ const Toolbar = ({
             )}
           </button>
           {filterOpen && (
-            <div className="hb-pop hb-drop absolute top-12 right-0 z-30 flex w-[min(340px,calc(100vw-2rem))] flex-col gap-3 rounded-[22px] p-[18px] max-sm:-right-24">
+            <div className="hb-pop hb-drop absolute top-12 right-0 z-30 flex w-[min(340px,calc(100vw-2rem))] flex-col gap-3 rounded-[22px] p-[18px] max-sm:inset-x-0 max-sm:top-full max-sm:mt-2 max-sm:w-auto">
               <span className="text-muted-foreground text-[13px]">
                 Progress
               </span>
@@ -176,6 +191,36 @@ const Toolbar = ({
                     >
                       <ProgressMark progress={p} size={14} />
                       {p}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="text-muted-foreground pt-1 text-[13px]">
+                Difficulty
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {DIFFICULTY.map((v) => {
+                  const on = view.difficulty.includes(v);
+                  return (
+                    <button
+                      key={v}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleDifficulty(v)}
+                      className={cn(
+                        "flex h-[38px] cursor-pointer items-center gap-[7px] rounded-xl border px-[13px] text-[13px] font-medium transition",
+                        on
+                          ? "border-hb/50 bg-hb/12 text-hb-ink"
+                          : "border-border text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      <DifficultyMark
+                        difficulty={v}
+                        word={false}
+                        decorative
+                        size={0.85}
+                      />
+                      {v}
                     </button>
                   );
                 })}
@@ -209,7 +254,12 @@ const Toolbar = ({
                 <button
                   type="button"
                   onClick={() =>
-                    setSearch({ progress: null, field: null, has: null })
+                    setSearch({
+                      progress: null,
+                      diff: null,
+                      field: null,
+                      has: null,
+                    })
                   }
                   className="text-muted-foreground hover:text-foreground h-10 cursor-pointer text-sm underline underline-offset-[3px]"
                 >

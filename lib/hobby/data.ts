@@ -15,7 +15,9 @@ export async function getHobbyDoc(hobby: HobbyId): Promise<HobbyDoc> {
   try {
     return await unstable_cache(
       async () => publicDoc((await readStored(hobby)).doc),
-      ["hobby-doc", hobby],
+      // Bump the version when normalise() changes what a doc reads as, so
+      // nothing cached in the old shape is served after a deploy.
+      ["hobby-doc", "v2", hobby],
       { tags: [hobbyTag(hobby)] },
     )();
   } catch (e) {
