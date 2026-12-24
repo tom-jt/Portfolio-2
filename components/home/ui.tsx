@@ -1,7 +1,8 @@
 "use client";
 
 import type { ComponentProps, ComponentType, ReactNode } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Pin, PinOff, Plus } from "lucide-react";
+import { togglePin, usePrefs, type PanelId } from "@/lib/home/prefs";
 import { cn } from "@/lib/utils";
 
 /**
@@ -27,8 +28,25 @@ export const chipButton = `${chipGlass} cursor-pointer transition hover:bg-white
  */
 export type PanelChrome = "card" | "bare";
 
+/** Keeps a card open when the scene behind it is clicked. */
+const PinButton = ({ panel }: { panel: PanelId }) => {
+  const pinned = usePrefs().pinnedPanels.includes(panel);
+  return (
+    <IconButton
+      label={pinned ? "unpin" : "pin open"}
+      aria-pressed={pinned}
+      // Pulled into the card's padding, so it makes no header taller.
+      className={cn("-my-1.5 -mr-1.5 size-8 border-0", pinned && "text-glow hover:text-glow")}
+      onClick={() => togglePin(panel)}
+    >
+      {pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+    </IconButton>
+  );
+};
+
 export const Panel = ({
   id,
+  panel,
   title,
   icon: Icon,
   actions,
@@ -37,6 +55,8 @@ export const Panel = ({
   children,
 }: {
   id: string;
+  /** Which card this is, for its pin. */
+  panel: PanelId;
   title: string;
   icon: ComponentType<{ className?: string }>;
   actions?: ReactNode;
@@ -63,7 +83,11 @@ export const Panel = ({
           {title}
         </h2>
       </div>
-      {actions}
+      <div className="flex shrink-0 items-center gap-2">
+        {actions}
+        {/* The phone's sheet has nothing to pin. */}
+        {chrome === "card" && <PinButton panel={panel} />}
+      </div>
     </header>
     {children}
   </section>

@@ -245,6 +245,7 @@ const Sound = ({
   return (
     <Panel
       id="sound"
+      panel="sound"
       title="sound"
       icon={Headphones}
       className={className}

@@ -67,7 +67,7 @@ import Tasks from "./Tasks";
  * that open from them.
  *
  * On desktop each card stays open until its chip is clicked again, or the
- * scene itself is, which closes them all. Tasks open bottom left. Everything on the right packs into a reverse L anchored
+ * scene itself is, which closes all but the pinned ones. Tasks open bottom left. Everything on the right packs into a reverse L anchored
  * above the bottom-right chips: the garden, timer and eyes cards stack up
  * the right edge (garden at the top, under its level chip), while sound and
  * the arcade line up along the bottom, leftwards. Phones get a tab bar and

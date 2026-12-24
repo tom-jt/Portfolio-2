@@ -67,7 +67,7 @@ const Arcade = ({ className, chrome }: { className?: string; chrome?: PanelChrom
   const close = useCallback(() => setActive(null), []);
 
   return (
-    <Panel id="arcade" title="arcade" icon={Gamepad2} className={className} chrome={chrome}>
+    <Panel id="arcade" panel="arcade" title="arcade" icon={Gamepad2} className={className} chrome={chrome}>
       <div className="grid grid-cols-1 gap-3 @[18rem]:grid-cols-2 @[28rem]:grid-cols-3">
         {games.map((g) => (
           <Cartridge

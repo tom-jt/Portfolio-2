@@ -733,6 +733,7 @@ export const QuickLinksPanel = ({ className, chrome }: { className?: string; chr
   return (
     <Panel
       id="links"
+      panel="links"
       title="quick links"
       icon={Link2}
       className={className}
