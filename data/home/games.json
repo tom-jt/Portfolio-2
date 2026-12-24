@@ -7,7 +7,7 @@
       "description": "rock-paper-scissors with 60+ options",
       "url": "https://diviners.vercel.app",
       "thumbnail": "public/images/projects/the-diviners-gambit.png",
-      "accent": "#F9B2D7",
+      "accent": "#F2E08E",
       "aspect": "16/9",
       "status": "live"
     },
@@ -18,7 +18,7 @@
       "description": "save humanity, one boba at a time",
       "url": "https://milkteaway.vercel.app",
       "thumbnail": "public/images/projects/milktea-way.png",
-      "accent": "#CFECF3",
+      "accent": "#FFB68F",
       "aspect": "16/9",
       "status": "live"
     },
@@ -29,7 +29,7 @@
       "description": "department of normal activities",
       "url": "https://normact.vercel.app",
       "thumbnail": "",
-      "accent": "#DAF9DE",
+      "accent": "#6FD8D0",
       "aspect": "16/9",
       "status": "live"
     },
@@ -40,7 +40,18 @@
       "description": "turn-based combat fused with realtime difficulty",
       "url": "https://larp-souls.vercel.app",
       "thumbnail": "",
-      "accent": "#F6FFDC",
+      "accent": "#E1BEE7",
+      "aspect": "16/9",
+      "status": "live"
+    },
+    {
+      "id": "cartridge-05",
+      "title": "pokcrumb",
+      "tagline": "poker trainer",
+      "description": "cirriculum and drills for both beginners and pros",
+      "url": "https://pokcrumb.vercel.app",
+      "thumbnail": "public/images/projects/pokcrumb.png",
+      "accent": "#A8E6CF",
       "aspect": "16/9",
       "status": "live"
     }

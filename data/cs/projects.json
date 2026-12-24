@@ -120,7 +120,7 @@
       "title": "The Diviners' Gambit",
       "subtitle": "Web-based multiplayer card game",
       "img": "/images/projects/the-diviners-gambit.png",
-      "langs": ["HTML/CSS", "Tailwind", "React", "Next.JS"],
+      "langs": ["HTML/CSS", "Tailwind", "React", "Next.JS", "Upstash", "Ably"],
       "gamelink": "https://diviners.vercel.app",
       "content": "Imagine rock-paper-scissors but now with over 100 options, a single-player rogue-like campaign, and multiplayer four-player lobbies all free in your browser! A comprehensive remake of the Unity version of Diviners' Gambit.",
       "type": 1
@@ -134,6 +134,16 @@
       "link": "https://tomliu.vercel.app/home",
       "content": "I love procrastinating, so I made a study timer to force myself to lock in – would love for you to use it too! Study by some cosy animated scenery with gentle ambience, track your tasks with a todo list synced across desktop and mobile, and tend to the rain garden.",
       "type": 0
+    },
+    {
+      "id": "pokcrumb",
+      "title": "Pokcrumb",
+      "subtitle": "Poker trainer",
+      "img": "/images/projects/home.png",
+      "langs": ["HTML/CSS", "Tailwind", "React", "Next.JS", "MongoDB"],
+      "link": "https://pokcrumb.vercel.app",
+      "content": "I wanted to learn and get better at poker, so thought to share this site with targeted practice, practice play, and hand analysis. Go win some money :)",
+      "type": 0
     }
   ],
   "featured": [
@@ -143,7 +153,7 @@
     "the-diviners-gambit",
     "stranger-danger",
     "xchange",
-    "toohak",
+    "pokcrumb",
     "portfolio-2",
     "splicechat",
     "diviners-gambit"
