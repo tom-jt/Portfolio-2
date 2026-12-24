@@ -140,7 +140,7 @@
       "title": "Pokcrumb",
       "subtitle": "Poker trainer",
       "img": "/images/projects/home.png",
-      "langs": ["HTML/CSS", "Tailwind", "React", "Next.JS", "MongoDB"],
+      "langs": ["HTML/CSS", "Tailwind", "React", "Next.JS", "Upstash"],
       "link": "https://pokcrumb.vercel.app",
       "content": "I wanted to learn and get better at poker, so thought to share this site with targeted practice, practice play, and hand analysis. Go win some money :)",
       "type": 0
