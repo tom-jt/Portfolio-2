@@ -205,6 +205,7 @@ const FocusTimer = ({
   return (
     <Panel
       id="focus"
+      panel="timer"
       title="focus"
       icon={TimerIcon}
       className={className}

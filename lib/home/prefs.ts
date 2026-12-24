@@ -62,6 +62,9 @@ export interface HomePrefs {
   /** Cards open on desktop. They stay open, across visits too, until their
    *  chip is clicked again or the scene behind them is. */
   openPanels: PanelId[];
+  /** Open cards that a click on the scene leaves open. Closing one from its
+   *  chip unpins it, so these are always among openPanels. */
+  pinnedPanels: PanelId[];
   /** Whether the tasks card folds its finished tasks away. */
   hideDone: boolean;
   /** The garden tab last open, so it opens there again. */
@@ -91,6 +94,7 @@ const initial: HomePrefs = {
   spotifyUrl: null,
   spotifyLoaded: false,
   openPanels: [],
+  pinnedPanels: [],
   hideDone: false,
   gardenTab: "plants",
   pot: "classic",
@@ -128,6 +132,9 @@ export const prefsStore = createPersistentStore<HomePrefs>(
     merged.openPanels = Array.isArray(merged.openPanels)
       ? merged.openPanels.filter((id): id is PanelId => PANEL_IDS.includes(id))
       : [];
+    merged.pinnedPanels = Array.isArray(merged.pinnedPanels)
+      ? merged.pinnedPanels.filter((id) => merged.openPanels.includes(id))
+      : [];
     return merged;
   },
 );
@@ -143,9 +150,21 @@ export const togglePanel = (id: PanelId) =>
     openPanels: p.openPanels.includes(id)
       ? p.openPanels.filter((x) => x !== id)
       : [...p.openPanels, id],
+    pinnedPanels: p.pinnedPanels.filter((x) => x !== id),
   }));
 
-export const closePanels = () => setPrefs({ openPanels: [] });
+/** Pins an open card, so closePanels leaves it, or unpins it. */
+export const togglePin = (id: PanelId) =>
+  prefsStore.set((p) => ({
+    ...p,
+    pinnedPanels: p.pinnedPanels.includes(id)
+      ? p.pinnedPanels.filter((x) => x !== id)
+      : [...p.pinnedPanels, id],
+  }));
+
+/** Closes every card but the pinned ones. */
+export const closePanels = () =>
+  prefsStore.set((p) => ({ ...p, openPanels: p.pinnedPanels }));
 
 /** The colours to wear: the visitor's pick, else the scene's own theme. */
 export const activeTheme = (p: Pick<HomePrefs, "theme" | "scene">) =>

@@ -1066,6 +1066,7 @@ const Garden = ({
   return (
     <Panel
       id="garden"
+      panel="garden"
       title="rain garden"
       icon={Sprout}
       className={className}

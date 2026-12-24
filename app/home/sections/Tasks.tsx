@@ -243,6 +243,7 @@ const Tasks = ({
   return (
     <Panel
       id="tasks"
+      panel="tasks"
       title="tasks"
       icon={ListTodo}
       className={className}

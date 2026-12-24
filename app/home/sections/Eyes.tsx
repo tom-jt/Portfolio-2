@@ -66,6 +66,7 @@ const Eyes = ({
   return (
     <Panel
       id="eyes"
+      panel="eyes"
       title="eyes"
       icon={Eye}
       className={className}
